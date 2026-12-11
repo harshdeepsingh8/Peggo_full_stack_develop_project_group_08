@@ -1,24 +1,31 @@
 import 'dotenv/config';
 import { prisma } from '../src/prisma';
+import { favouriteRoutesService } from '../src/services/favouriteRoutesService';
+
+const routeNames = [
+  'Route 11 - Portage',
+  'Route 18 - North Main',
+  'Route 21 - Portage Express',
+  'Route 47 - Transcona',
+  'Route 60 - Pembina',
+  'Route 75 - University',
+  'Route 16 - Selkirk',
+  'Route 19 - Marion',
+  'Route 24 - Ness',
+  'Route 36 - Northwest Super Express',
+];
 
 async function main() {
-  await prisma.favouriteRoute.createMany({
-    data: [
-      { routeName: 'Route 11 - Portage' },
-      { routeName: 'Route 18 - North Main' },
-      { routeName: 'Route 21 - Portage Express' },
-      { routeName: 'Route 47 - Transcona' },
-      { routeName: 'Route 60 - Pembina' },
-      { routeName: 'Route 75 - University' },
-      { routeName: 'Route 16 - Selkirk' },
-      { routeName: 'Route 19 - Marion' },
-      { routeName: 'Route 24 - Ness' },
-      { routeName: 'Route 36 - Northwest Super Express' }
-    ]
-  });
+  const existing = await favouriteRoutesService.getAll();
+  const savedNames = new Set(existing.map((route) => route.routeName));
+
+  for (const routeName of routeNames) {
+    if (!savedNames.has(routeName)) {
+      await favouriteRoutesService.create(routeName);
+    }
+  }
 }
 
-main()
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+main().finally(async () => {
+  await prisma.$disconnect();
+});
