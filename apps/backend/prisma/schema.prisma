@@ -17,3 +17,7 @@ model FavouriteRoute {
   id        Int    @id @default(autoincrement())
   routeName String
 }
+
+model User {
+  id String @id
+}
