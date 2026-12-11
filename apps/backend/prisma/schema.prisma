@@ -20,3 +20,8 @@ model FavouriteRoute {
 
   @@index([busRouteId])
 }
+
+model BusRoutePreference {
+  clerkUserId String @id
+  routeName   String
+}
