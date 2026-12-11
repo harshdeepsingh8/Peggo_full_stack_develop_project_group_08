@@ -1,3 +1,4 @@
+import { Show, SignInButton, UserButton } from '@clerk/react'
 import { useState } from 'react'
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import RouteDetailsModal from './RouteDetailsModal'
@@ -132,6 +133,15 @@ function BusRoutes({
     <section className="bus-routes">
       <span className="section-tag">EXPLORE YOUR CITY</span>
       <h1>Bus Routes</h1>
+      <Show when="signed-out">
+  <SignInButton mode="modal">
+    <button type="button">Sign in to save favourites</button>
+  </SignInButton>
+</Show>
+
+<Show when="signed-in">
+  <UserButton />
+</Show>
       <p>Choose a route and plan your next journey.</p>
 
       <div className="route-picker">
