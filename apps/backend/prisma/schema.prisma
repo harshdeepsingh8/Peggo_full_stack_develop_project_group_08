@@ -14,10 +14,13 @@ datasource db {
 }
 
 model FavouriteRoute {
-  id        Int    @id @default(autoincrement())
+  id        Int     @id @default(autoincrement())
   routeName String
+  userId    String?
+  user      User?   @relation(fields: [userId], references: [id])
 }
 
 model User {
-  id String @id
+  id         String           @id
+  favourites FavouriteRoute[]
 }

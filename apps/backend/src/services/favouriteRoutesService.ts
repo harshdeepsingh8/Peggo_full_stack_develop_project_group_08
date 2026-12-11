@@ -1,32 +1,34 @@
 import { prisma } from '../prisma';
 
 export const favouriteRoutesService = {
-  async getAll() {
-    return await prisma.favouriteRoute.findMany();
-  },
-
-  async getById(id: number) {
-    return await prisma.favouriteRoute.findUnique({
-      where: { id }
+  async getAll(userId: string) {
+    return await prisma.favouriteRoute.findMany({
+      where: { userId }
     });
   },
 
-  async create(routeName: string) {
+  async getById(id: number, userId: string) {
+    return await prisma.favouriteRoute.findFirst({
+      where: { id, userId }
+    });
+  },
+
+  async create(routeName: string, userId: string) {
     return await prisma.favouriteRoute.create({
-      data: { routeName }
+      data: { routeName, userId }
     });
   },
 
-  async update(id: number, routeName: string) {
+  async update(id: number, routeName: string, userId: string) {
     return await prisma.favouriteRoute.update({
-      where: { id },
+      where: { id, userId },
       data: { routeName }
     });
   },
 
-  async delete(id: number) {
+  async delete(id: number, userId: string) {
     return await prisma.favouriteRoute.delete({
-      where: { id }
+      where: { id, userId }
     });
   }
 };

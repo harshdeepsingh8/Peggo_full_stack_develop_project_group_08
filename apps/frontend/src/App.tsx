@@ -185,15 +185,24 @@ function changeMode(nextMode: 'light' | 'dark') {
           />
 
           <Route
-            path="/favourite-routes"
-            element={
-              <FavouriteBusRoutes
-                routes={routes}
-                selectedRoute={selectedRoute}
-                setSelectedRoute={setSelectedRoute}
-              />
-            }
-          />
+  path="/favourite-routes"
+  element={
+    <>
+      <Show when="signed-in">
+        <FavouriteBusRoutes
+          routes={routes}
+          selectedRoute={selectedRoute}
+          setSelectedRoute={setSelectedRoute}
+        />
+      </Show>
+
+      <Show when="signed-out">
+        <p>Please sign in to view your favourite routes.</p>
+        <SignInButton mode="modal" />
+      </Show>
+    </>
+  }
+  />
 
           <Route path="/bus-routes/user-profile" element={<UserProfile />} />
           <Route
