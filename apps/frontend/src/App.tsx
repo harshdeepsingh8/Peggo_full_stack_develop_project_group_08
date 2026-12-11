@@ -178,7 +178,6 @@ function changeMode(nextMode: 'light' | 'dark') {
             path="/favourite-routes"
             element={
               <FavouriteBusRoutes
-                routes={routes}
                 selectedRoute={selectedRoute}
                 setSelectedRoute={setSelectedRoute}
               />
