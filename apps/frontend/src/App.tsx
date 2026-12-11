@@ -1,3 +1,4 @@
+import { Show, SignInButton, UserButton } from '@clerk/react'
 import { useState } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 import { HelpFeedback, Settings, UserProfile } from './components/account/AccountPages'
@@ -75,6 +76,13 @@ function changeMode(nextMode: 'light' | 'dark') {
           <h1>PeGGo</h1>
 
           <div className="header-actions">
+          <Show when="signed-out">
+  <SignInButton mode="modal" />
+</Show>
+
+<Show when="signed-in">
+  <UserButton />
+</Show>
             <details className="theme-picker">
               <summary>
                 Theme · {themes.find((option) => option.id === theme)?.label}
@@ -115,7 +123,9 @@ function changeMode(nextMode: 'light' | 'dark') {
 
         <nav>
           <Link to="/bus-routes">Bus Routes</Link>
-          <Link to="/favourite-routes">Favourite Bus Routes</Link>
+          <Show when="signed-in">
+  <Link to="/favourite-routes">Favourite Bus Routes</Link>
+</Show>
         </nav>
       </header>
 
@@ -175,15 +185,24 @@ function changeMode(nextMode: 'light' | 'dark') {
           />
 
           <Route
-            path="/favourite-routes"
-            element={
-              <FavouriteBusRoutes
-                routes={routes}
-                selectedRoute={selectedRoute}
-                setSelectedRoute={setSelectedRoute}
-              />
-            }
-          />
+  path="/favourite-routes"
+  element={
+    <>
+      <Show when="signed-in">
+        <FavouriteBusRoutes
+          routes={routes}
+          selectedRoute={selectedRoute}
+          setSelectedRoute={setSelectedRoute}
+        />
+      </Show>
+
+      <Show when="signed-out">
+        <p>Please sign in to view your favourite routes.</p>
+        <SignInButton mode="modal" />
+      </Show>
+    </>
+  }
+  />
 
           <Route path="/bus-routes/user-profile" element={<UserProfile />} />
           <Route
