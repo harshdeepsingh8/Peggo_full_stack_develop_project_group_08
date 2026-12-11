@@ -9,7 +9,6 @@ Group 08
 ### Team Members
 
 - Lovedeep Singh
-- Jojanpreet Kaur
 - Harshdeep Singh
 
 ## Project Description
