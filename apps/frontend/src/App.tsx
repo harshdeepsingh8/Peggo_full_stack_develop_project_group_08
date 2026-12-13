@@ -190,10 +190,9 @@ function changeMode(nextMode: 'light' | 'dark') {
     <>
       <Show when="signed-in">
         <FavouriteBusRoutes
-          routes={routes}
-          selectedRoute={selectedRoute}
-          setSelectedRoute={setSelectedRoute}
-        />
+  selectedRoute={selectedRoute}
+  setSelectedRoute={setSelectedRoute}
+/>
       </Show>
 
       <Show when="signed-out">
