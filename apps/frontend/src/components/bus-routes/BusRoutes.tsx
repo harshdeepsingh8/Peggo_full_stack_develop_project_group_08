@@ -1,5 +1,7 @@
+import { Show, SignInButton, useAuth } from '@clerk/react'
 import { useState } from 'react'
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
+import DefaultBusRoute from './DefaultBusRoute'
 import RouteDetailsModal from './RouteDetailsModal'
 import TransitMap from '../transit-map/TransitMap'
 
@@ -71,12 +73,13 @@ function BusRoutes({
   selectedRoute,
   setSelectedRoute,
 }: BusRoutesProps) {
+  const { isSignedIn, sessionId } = useAuth()
   const [newRoute, setNewRoute] = useState('')
   const [message, setMessage] = useState('')
   const [popupRoute, setPopupRoute] = useState<string | null>(null)
 
-  const extraRoutes = [...new Set(routes)].filter(
-    (route) => !allRoutes.includes(route),
+  const extraRoutes = [...new Set([...routes, selectedRoute])].filter(
+    (route) => route.startsWith('Route ') && !allRoutes.includes(route),
   )
 
   const dropdownValue =
@@ -132,6 +135,13 @@ function BusRoutes({
     <section className="bus-routes">
       <span className="section-tag">EXPLORE YOUR CITY</span>
       <h1>Bus Routes</h1>
+
+      <Show when="signed-out">
+        <SignInButton mode="modal">
+          <button type="button">Sign in to set your default route</button>
+        </SignInButton>
+      </Show>
+
       <p>Choose a route and plan your next journey.</p>
 
       <div className="route-picker">
@@ -155,7 +165,7 @@ function BusRoutes({
           <RouteOptions />
 
           {extraRoutes.length > 0 && (
-            <optgroup label="Previously saved routes">
+            <optgroup label="Additional routes">
               {extraRoutes.map((route) => (
                 <option key={route} value={route}>
                   {route}
@@ -173,6 +183,14 @@ function BusRoutes({
       <p className="selected-route">
         <strong>Selected Route:</strong> {selectedRoute}
       </p>
+
+      {isSignedIn && (
+        <DefaultBusRoute
+          key={sessionId}
+          selectedRoute={selectedRoute}
+          setSelectedRoute={setSelectedRoute}
+        />
+      )}
 
       <TransitMap selectedRoute={selectedRoute} />
 
