@@ -24,21 +24,21 @@ export function UserProfile() {
   )
 }
 
-type SettingsProps = {
-  theme: string
-  themes: readonly { id: string; label: string }[]
+type SettingsProps<Theme extends string> = {
+  theme: Theme
+  themes: readonly { id: Theme; label: string }[]
   mode: 'light' | 'dark'
-  onThemeChange: (theme: string) => void
+  onThemeChange: (theme: Theme) => void
   onModeChange: (mode: 'light' | 'dark') => void
 }
 
-export function Settings({
+export function Settings<Theme extends string>({
   theme,
   themes,
   mode,
   onThemeChange,
   onModeChange,
-}: SettingsProps) {
+}: SettingsProps<Theme>) {
   return (
     <section className="account-page">
       <h1>Settings</h1>
