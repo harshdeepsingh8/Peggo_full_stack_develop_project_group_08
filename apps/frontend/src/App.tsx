@@ -183,7 +183,17 @@ function App() {
                 theme={theme}
                 themes={themes}
                 mode={mode}
-                onThemeChange={changeTheme}
+                onThemeChange={(nextTheme) => {
+  switch (nextTheme) {
+    case 'default':
+    case 'spiderman':
+    case 'doomsday':
+    case 'christmas':
+    case 'love':
+      changeTheme(nextTheme)
+      break
+  }
+}}
                 onModeChange={changeMode}
               />
             }

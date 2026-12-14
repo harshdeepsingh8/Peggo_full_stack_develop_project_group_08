@@ -45,7 +45,7 @@ export const favouriteRoutesService = {
   },
 
   async create(routeName: string, userId: string) {
-    return prisma.$transaction(async (tx) => {
+    return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const busRoute = await getOrCreateBusRoute(
         tx,
         routeName.trim()
@@ -64,7 +64,7 @@ export const favouriteRoutesService = {
   },
 
   async update(id: number, routeName: string, userId: string) {
-    return prisma.$transaction(async (tx) => {
+    return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const busRoute = await getOrCreateBusRoute(
         tx,
         routeName.trim()

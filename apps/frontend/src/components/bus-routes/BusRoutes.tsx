@@ -143,8 +143,12 @@ function BusRoutes({
       </Show>
 
       <Show when="signed-in">
-        <UserButton />
-      </Show>
+  <UserButton
+    userProfileMode="navigation"
+    userProfileUrl="/bus-routes/user-profile"
+  />
+</Show>
+
       <p>Choose a route and plan your next journey.</p>
 
       <div className="route-picker">
