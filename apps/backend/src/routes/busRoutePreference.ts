@@ -1,14 +1,8 @@
-import { clerkMiddleware, getAuth } from '@clerk/express';
+import { getAuth } from '@clerk/express';
 import { Router } from 'express';
 import { prisma } from '../prisma';
 
 const router = Router();
-
-router.use(
-  clerkMiddleware({
-    authorizedParties: [process.env.FRONTEND_URL ?? 'http://localhost:5173'],
-  })
-);
 
 router.get('/', async (req, res) => {
   const { userId } = getAuth(req);

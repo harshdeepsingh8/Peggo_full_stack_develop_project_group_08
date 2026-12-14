@@ -1,6 +1,5 @@
 import 'dotenv/config';
 import { prisma } from '../src/prisma';
-import { favouriteRoutesService } from '../src/services/favouriteRoutesService';
 
 const routeNames = [
   'Route 11 - Portage',
@@ -16,13 +15,12 @@ const routeNames = [
 ];
 
 async function main() {
-  const existing = await favouriteRoutesService.getAll();
-  const savedNames = new Set(existing.map((route) => route.routeName));
-
   for (const routeName of routeNames) {
-    if (!savedNames.has(routeName)) {
-      await favouriteRoutesService.create(routeName);
-    }
+    await prisma.busRoute.upsert({
+      where: { routeName },
+      update: {},
+      create: { routeName }
+    });
   }
 }
 

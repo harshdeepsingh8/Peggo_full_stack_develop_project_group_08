@@ -17,8 +17,15 @@ model FavouriteRoute {
   id         Int      @id @default(autoincrement())
   busRouteId Int
   busRoute   BusRoute @relation(fields: [busRouteId], references: [id], onDelete: Restrict)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
 
   @@index([busRouteId])
+}
+
+model User {
+  id         String           @id
+  favourites FavouriteRoute[]
 }
 
 model BusRoutePreference {

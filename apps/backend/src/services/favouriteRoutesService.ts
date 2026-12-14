@@ -13,7 +13,10 @@ function toResponse(favourite: {
   };
 }
 
-function getOrCreateBusRoute(tx: Prisma.TransactionClient, routeName: string) {
+function getOrCreateBusRoute(
+  tx: Prisma.TransactionClient,
+  routeName: string
+) {
   return tx.busRoute.upsert({
     where: { routeName },
     update: { routeName },
@@ -22,46 +25,64 @@ function getOrCreateBusRoute(tx: Prisma.TransactionClient, routeName: string) {
 }
 
 export const favouriteRoutesService = {
-  async getAll() {
+  async getAll(userId: string) {
     const favourites = await prisma.favouriteRoute.findMany({
+      where: { userId },
       include: { busRoute: true },
       orderBy: { id: 'asc' }
     });
+
     return favourites.map(toResponse);
   },
 
-  async getById(id: number) {
-    const favourite = await prisma.favouriteRoute.findUnique({
-      where: { id },
+  async getById(id: number, userId: string) {
+    const favourite = await prisma.favouriteRoute.findFirst({
+      where: { id, userId },
       include: { busRoute: true }
     });
+
     return favourite ? toResponse(favourite) : null;
   },
 
-  async create(routeName: string) {
+  async create(routeName: string, userId: string) {
     return prisma.$transaction(async (tx) => {
-      const busRoute = await getOrCreateBusRoute(tx, routeName.trim());
+      const busRoute = await getOrCreateBusRoute(
+        tx,
+        routeName.trim()
+      );
+
       const favourite = await tx.favouriteRoute.create({
-        data: { busRouteId: busRoute.id },
+        data: {
+          busRouteId: busRoute.id,
+          userId
+        },
         include: { busRoute: true }
       });
+
       return toResponse(favourite);
     });
   },
 
-  async update(id: number, routeName: string) {
+  async update(id: number, routeName: string, userId: string) {
     return prisma.$transaction(async (tx) => {
-      const busRoute = await getOrCreateBusRoute(tx, routeName.trim());
+      const busRoute = await getOrCreateBusRoute(
+        tx,
+        routeName.trim()
+      );
+
       const favourite = await tx.favouriteRoute.update({
-        where: { id },
+        where: { id, userId },
         data: { busRouteId: busRoute.id },
         include: { busRoute: true }
       });
+
       return toResponse(favourite);
     });
   },
 
-  async delete(id: number) {
-    return prisma.favouriteRoute.delete({ where: { id } });
+  async delete(id: number, userId: string) {
+    return prisma.favouriteRoute.delete({
+      where: { id, userId }
+    });
   }
 };

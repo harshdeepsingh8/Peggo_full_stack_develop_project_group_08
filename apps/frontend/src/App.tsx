@@ -1,3 +1,4 @@
+import { Show, SignInButton } from '@clerk/react'
 import { useState } from 'react'
 import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import { HelpFeedback, Settings, UserProfile } from './components/account/AccountPages'
@@ -93,7 +94,9 @@ function App() {
 
         <nav aria-label="Transit">
           <Link to="/bus-routes">Bus Routes</Link>
-          <Link to="/favourite-routes">Favourite Bus Routes</Link>
+          <Show when="signed-in">
+  <Link to="/favourite-routes">Favourite Bus Routes</Link>
+</Show>
         </nav>
       </header>
 
@@ -153,11 +156,35 @@ function App() {
           />
 
           <Route
-            path="/favourite-routes"
+  path="/favourite-routes"
+  element={
+    <>
+      <Show when="signed-in">
+        <FavouriteBusRoutes
+  selectedRoute={selectedRoute}
+  setSelectedRoute={setSelectedRoute}
+/>
+      </Show>
+
+      <Show when="signed-out">
+        <p>Please sign in to view your favourite routes.</p>
+        <SignInButton mode="modal" />
+      </Show>
+    </>
+  }
+  />
+
+          <Route path="/bus-routes/user-profile" element={<UserProfile />} />
+
+          <Route
+            path="/bus-routes/settings"
             element={
-              <FavouriteBusRoutes
-                selectedRoute={selectedRoute}
-                setSelectedRoute={setSelectedRoute}
+              <Settings
+                theme={theme}
+                themes={themes}
+                mode={mode}
+                onThemeChange={changeTheme}
+                onModeChange={changeMode}
               />
             }
           />

@@ -1,8 +1,10 @@
 import { useSyncExternalStore, useState, useEffect } from 'react'
+import { useAuth } from '@clerk/react'
 import { favouriteRouteService } from '../services/favouriteRouteService'
 import type { FavouriteRoute } from '../types/FavouriteRoute'
 
-let currentRoutes: FavouriteRoute[] = []
+const emptyRoutes: FavouriteRoute[] = []
+const routesBySession = new Map<string, FavouriteRoute[]>()
 const listeners = new Set<() => void>()
 
 function subscribe(listener: () => void) {
@@ -13,35 +15,91 @@ function subscribe(listener: () => void) {
   }
 }
 
-function getSnapshot(): FavouriteRoute[] {
-  return currentRoutes
-}
+async function refreshSharedRoutes(
+  sessionId: string,
+  sessionToken: string
+) {
+  const routes = await favouriteRouteService.getAll(sessionToken)
 
-async function refreshSharedRoutes() {
-  currentRoutes = await favouriteRouteService.getAll()
+  routesBySession.set(sessionId, routes)
   listeners.forEach((listener) => listener())
 }
 
 /**
- * Manages favourite route presentation state.
+ * Manages favourite routes for the authenticated user.
  */
 export function useFavouriteRoutes() {
-  const favouriteRoutes = useSyncExternalStore(subscribe, getSnapshot)
+  const { isSignedIn, sessionId, getToken } = useAuth()
   const [errorMessage, setErrorMessage] = useState('')
 
+  const favouriteRoutes = useSyncExternalStore(
+    subscribe,
+    () => {
+      if (!isSignedIn || !sessionId) {
+        return emptyRoutes
+      }
+
+      return routesBySession.get(sessionId) ?? emptyRoutes
+    }
+  )
+
   useEffect(() => {
-    refreshSharedRoutes().catch(() => {
-      setErrorMessage('Unable to load favourite routes.')
-    })
-  }, [])
+    let active = true
+
+    async function loadRoutes() {
+      if (!isSignedIn || !sessionId) {
+        return
+      }
+
+      try {
+        const token = await getToken()
+
+        if (token && active) {
+          await refreshSharedRoutes(sessionId, token)
+        }
+      } catch {
+        if (active) {
+          setErrorMessage('Unable to load favourite routes.')
+        }
+      }
+    }
+
+    setErrorMessage('')
+    void loadRoutes()
+
+    return () => {
+      active = false
+    }
+  }, [isSignedIn, sessionId, getToken])
 
   async function refreshRoutes() {
-    await refreshSharedRoutes()
+    if (!isSignedIn || !sessionId) {
+      return
+    }
+
+    const token = await getToken()
+
+    if (token) {
+      await refreshSharedRoutes(sessionId, token)
+    }
   }
 
   async function addFavourite(routeName: string) {
     try {
-      const success = await favouriteRouteService.add(routeName)
+      if (!isSignedIn || !sessionId) {
+        return
+      }
+
+      const token = await getToken()
+
+      if (!token) {
+        return
+      }
+
+      const success = await favouriteRouteService.add(
+        routeName,
+        token
+      )
 
       if (!success) {
         setErrorMessage('Please select a valid route that is not already saved.')
@@ -49,7 +107,7 @@ export function useFavouriteRoutes() {
       }
 
       setErrorMessage('')
-      await refreshRoutes()
+      await refreshSharedRoutes(sessionId, token)
     } catch {
       setErrorMessage('Unable to add favourite route.')
     }
@@ -57,9 +115,20 @@ export function useFavouriteRoutes() {
 
   async function removeFavourite(id: number) {
     try {
-      await favouriteRouteService.remove(id)
+      if (!isSignedIn || !sessionId) {
+        return
+      }
+
+      const token = await getToken()
+
+      if (!token) {
+        return
+      }
+
+      await favouriteRouteService.remove(id, token)
+
       setErrorMessage('')
-      await refreshRoutes()
+      await refreshSharedRoutes(sessionId, token)
     } catch {
       setErrorMessage('Unable to remove favourite route.')
     }
@@ -67,7 +136,21 @@ export function useFavouriteRoutes() {
 
   async function updateFavourite(id: number, routeName: string) {
     try {
-      const success = await favouriteRouteService.update(id, routeName)
+      if (!isSignedIn || !sessionId) {
+        return
+      }
+
+      const token = await getToken()
+
+      if (!token) {
+        return
+      }
+
+      const success = await favouriteRouteService.update(
+        id,
+        routeName,
+        token
+      )
 
       if (!success) {
         setErrorMessage('Unable to update favourite route.')
@@ -75,7 +158,7 @@ export function useFavouriteRoutes() {
       }
 
       setErrorMessage('')
-      await refreshRoutes()
+      await refreshSharedRoutes(sessionId, token)
     } catch {
       setErrorMessage('Unable to update favourite route.')
     }
