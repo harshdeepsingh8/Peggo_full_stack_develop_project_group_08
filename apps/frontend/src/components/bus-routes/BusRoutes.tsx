@@ -1,4 +1,4 @@
-import { Show, SignInButton, useAuth } from '@clerk/react'
+import { Show, SignInButton, UserButton, useAuth } from '@clerk/react'
 import { useState } from 'react'
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import DefaultBusRoute from './DefaultBusRoute'
@@ -142,6 +142,9 @@ function BusRoutes({
         </SignInButton>
       </Show>
 
+      <Show when="signed-in">
+        <UserButton />
+      </Show>
       <p>Choose a route and plan your next journey.</p>
 
       <div className="route-picker">
