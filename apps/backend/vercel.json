@@ -1,0 +1,15 @@
+{
+    "relatedProjects": ["prj_U3tavRBxGfP91mLaHA8XNVAQxg3c"],
+    "rewrites": [
+        {
+            "source": "/(.*)",
+            "destination": "/api"
+        }
+    ],
+    "git": {
+        "deploymentEnabled": {
+            "*": false,
+            "main": true
+        }
+    }
+}
