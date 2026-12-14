@@ -1,6 +1,6 @@
-import { Show, SignInButton, UserButton } from '@clerk/react'
+import { Show, SignInButton } from '@clerk/react'
 import { useState } from 'react'
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import { HelpFeedback, Settings, UserProfile } from './components/account/AccountPages'
 import BusRoutes from './components/bus-routes/BusRoutes'
 import FavouriteBusRoutes from './components/favourite-bus-routes/FavouriteBusRoutes'
@@ -19,9 +19,9 @@ type Theme = (typeof themes)[number]['id']
 const sideWordmarks: Record<Theme, { icon: string; words: string[] }> = {
   default: { icon: '', words: [] },
   doomsday: { icon: 'AVENGERS', words: ['DOOMSDAY'] },
-  christmas: { icon: '🎅', words: ['JINGLE', 'BELL'] },
-  spiderman: { icon: '🕷', words: ['YOUR', 'FRIENDLY', 'NEIGHBORHOOD'] },
-  love: { icon: '💕', words: ['LOVELY', 'SOUL'] },
+  christmas: { icon: 'ðŸŽ…', words: ['JINGLE', 'BELL'] },
+  spiderman: { icon: 'ðŸ•·', words: ['YOUR', 'FRIENDLY', 'NEIGHBORHOOD'] },
+  love: { icon: 'ðŸ’•', words: ['LOVELY', 'SOUL'] },
 }
 
 function App() {
@@ -54,20 +54,19 @@ function App() {
     const savedTheme = localStorage.getItem('peggo-theme')
     return themes.find((option) => option.id === savedTheme)?.id ?? 'default'
   })
+  const [mode, setMode] = useState<'light' | 'dark'>(() =>
+    localStorage.getItem('peggo-display-mode') === 'dark' ? 'dark' : 'light',
+  )
 
   function changeTheme(nextTheme: Theme) {
     setTheme(nextTheme)
     localStorage.setItem('peggo-theme', nextTheme)
   }
 
- const [mode, setMode] = useState<'light' | 'dark'>(() =>
-  localStorage.getItem('peggo-display-mode') === 'dark' ? 'dark' : 'light',
-)
-
-function changeMode(nextMode: 'light' | 'dark') {
-  setMode(nextMode)
-  localStorage.setItem('peggo-display-mode', nextMode)
-}
+  function changeMode(nextMode: 'light' | 'dark') {
+    setMode(nextMode)
+    localStorage.setItem('peggo-display-mode', nextMode)
+  }
 
   return (
     <div className="app-shell" data-theme={theme} data-mode={mode}>
@@ -75,53 +74,25 @@ function changeMode(nextMode: 'light' | 'dark') {
         <div className="brand-row">
           <h1>PeGGo</h1>
 
-          <div className="header-actions">
-          <Show when="signed-out">
-  <SignInButton mode="modal" />
-</Show>
+          <nav className="header-actions account-tabs" aria-label="Account">
+            <NavLink className="account-tab" to="/bus-routes/user-profile">
+              <span className="account-tab-icon" aria-hidden="true">ðŸ‘¤</span>
+              <span>User Profile</span>
+            </NavLink>
 
-<Show when="signed-in">
-  <UserButton />
-</Show>
-            <details className="theme-picker">
-              <summary>
-                Theme · {themes.find((option) => option.id === theme)?.label}
-              </summary>
+            <NavLink className="account-tab" to="/bus-routes/settings">
+              <span className="account-tab-icon" aria-hidden="true">âš™</span>
+              <span>Settings</span>
+            </NavLink>
 
-              <div className="theme-options" role="group" aria-label="Colour theme">
-                {themes.map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    aria-pressed={theme === option.id}
-                    onClick={(event) => {
-                      const picker = event.currentTarget.closest('details')
-                      changeTheme(option.id)
-
-                      if (picker) {
-                        picker.open = false
-                        picker.querySelector('summary')?.focus()
-                      }
-                    }}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </details>
-
-            <details className="theme-picker account-menu">
-              <summary>Account</summary>
-              <div className="theme-options account-options">
-                <Link to="/bus-routes/user-profile">User Profile</Link>
-                <Link to="/bus-routes/settings">Settings</Link>
-                <Link to="/bus-routes/help-feedback">Help &amp; Feedback</Link>
-              </div>
-            </details>
-          </div>
+            <NavLink className="account-tab" to="/bus-routes/help-feedback">
+              <span className="account-tab-icon" aria-hidden="true">ðŸ’¬</span>
+              <span>Help &amp; Feedback</span>
+            </NavLink>
+          </nav>
         </div>
 
-        <nav>
+        <nav aria-label="Transit">
           <Link to="/bus-routes">Bus Routes</Link>
           <Show when="signed-in">
   <Link to="/favourite-routes">Favourite Bus Routes</Link>
@@ -149,10 +120,10 @@ function changeMode(nextMode: 'light' | 'dark') {
             {theme === 'love' && (
               <>
                 <span className="side-wordmark-hearts side-wordmark-hearts-left">
-                  ♥ ♡ ♥ ♡ ♥
+                  â™¥ â™¡ â™¥ â™¡ â™¥
                 </span>
                 <span className="side-wordmark-hearts side-wordmark-hearts-right">
-                  ♡ ♥ ♡ ♥ ♡
+                  â™¡ â™¥ â™¡ â™¥ â™¡
                 </span>
               </>
             )}
@@ -204,18 +175,20 @@ function changeMode(nextMode: 'light' | 'dark') {
   />
 
           <Route path="/bus-routes/user-profile" element={<UserProfile />} />
+
           <Route
-  path="/bus-routes/settings"
-  element={
-    <Settings
-      theme={theme}
-      themes={themes}
-      mode={mode}
-      onThemeChange={changeTheme}
-      onModeChange={changeMode}
-    />
-  }
-/>
+            path="/bus-routes/settings"
+            element={
+              <Settings
+                theme={theme}
+                themes={themes}
+                mode={mode}
+                onThemeChange={changeTheme}
+                onModeChange={changeMode}
+              />
+            }
+          />
+
           <Route path="/bus-routes/help-feedback" element={<HelpFeedback />} />
         </Routes>
       </main>
@@ -226,6 +199,5 @@ function changeMode(nextMode: 'light' | 'dark') {
     </div>
   )
 }
-
 
 export default App
