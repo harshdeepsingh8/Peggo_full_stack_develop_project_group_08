@@ -19,9 +19,9 @@ type Theme = (typeof themes)[number]['id']
 const sideWordmarks: Record<Theme, { icon: string; words: string[] }> = {
   default: { icon: '', words: [] },
   doomsday: { icon: 'AVENGERS', words: ['DOOMSDAY'] },
-  christmas: { icon: 'ðŸŽ…', words: ['JINGLE', 'BELL'] },
-  spiderman: { icon: 'ðŸ•·', words: ['YOUR', 'FRIENDLY', 'NEIGHBORHOOD'] },
-  love: { icon: 'ðŸ’•', words: ['LOVELY', 'SOUL'] },
+  christmas: { icon: '🎅', words: ['JINGLE', 'BELL'] },
+  spiderman: { icon: '🕷', words: ['YOUR', 'FRIENDLY', 'NEIGHBORHOOD'] },
+  love: { icon: '💕', words: ['LOVELY', 'SOUL'] },
 }
 
 function App() {
@@ -76,17 +76,17 @@ function App() {
 
           <nav className="header-actions account-tabs" aria-label="Account">
             <NavLink className="account-tab" to="/bus-routes/user-profile">
-              <span className="account-tab-icon" aria-hidden="true">ðŸ‘¤</span>
+              <span className="account-tab-icon" aria-hidden="true">👤</span>
               <span>User Profile</span>
             </NavLink>
 
             <NavLink className="account-tab" to="/bus-routes/settings">
-              <span className="account-tab-icon" aria-hidden="true">âš™</span>
+              <span className="account-tab-icon" aria-hidden="true">⚙</span>
               <span>Settings</span>
             </NavLink>
 
             <NavLink className="account-tab" to="/bus-routes/help-feedback">
-              <span className="account-tab-icon" aria-hidden="true">ðŸ’¬</span>
+              <span className="account-tab-icon" aria-hidden="true">💬</span>
               <span>Help &amp; Feedback</span>
             </NavLink>
           </nav>
@@ -120,10 +120,10 @@ function App() {
             {theme === 'love' && (
               <>
                 <span className="side-wordmark-hearts side-wordmark-hearts-left">
-                  â™¥ â™¡ â™¥ â™¡ â™¥
+                  ♥ ♡ ♥ ♡ ♥
                 </span>
                 <span className="side-wordmark-hearts side-wordmark-hearts-right">
-                  â™¡ â™¥ â™¡ â™¥ â™¡
+                  ♡ ♥ ♡ ♥ ♡
                 </span>
               </>
             )}
